@@ -18,6 +18,9 @@ def test_extract_info():
         "name": "DEV-1-02-Name",
         "class": "0x000540",
         "pairing_key": "A515CBE4E8F2E236FF999C0A53369EF6",
+        "long_term_key": None,
+        "ediv": None,
+        "rand": None,
     }
     assert extract_info(SAMPLE_DEVICE_INFO_PATH) == expected
 
