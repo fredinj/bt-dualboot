@@ -33,9 +33,19 @@ def extract_info(device_info_path):
     config = ConfigParser()
     config.read(device_info_path)
     link_key = config.get("LinkKey", "Key", fallback=None)
-    long_term_key = config.get("LongTermKey", "Key", fallback=None)
-    ediv = config.get("LongTermKey", "EDiv", fallback=None)
-    rand = config.get("LongTermKey", "Rand", fallback=None)
+    # Some BLE devices (e.g. Xbox controllers) only have the peripheral key,
+    # which older BlueZ versions call SlaveLongTermKey.
+    ltk_section = next(
+        (
+            section
+            for section in ("LongTermKey", "PeripheralLongTermKey", "SlaveLongTermKey")
+            if config.has_option(section, "Key")
+        ),
+        "LongTermKey",
+    )
+    long_term_key = config.get(ltk_section, "Key", fallback=None)
+    ediv = config.get(ltk_section, "EDiv", fallback=None)
+    rand = config.get(ltk_section, "Rand", fallback=None)
 
     if not link_key and not long_term_key:
         raise KeyError("Neither LinkKey->Key nor LongTermKey->Key exist")
