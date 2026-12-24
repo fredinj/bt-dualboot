@@ -123,3 +123,19 @@ class TestBtSyncManager__push:
     def test_push_updates_multiple_devices(self, sync_manager):
         sync_manager.push([SAMPLE_PUSH_MAC1, SAMPLE_PUSH_MAC2])
         assert sync_manager.devices_needs_sync() == []
+
+    def test_push_updates_multiple_devices_on_same_adapter(self, sync_manager, windows_registry):
+        second_device = BluetoothDevice(
+            mac="A4:BF:C6:D0:E5:FF",
+            adapter_mac="A4:6B:6C:9D:E2:FB",
+            pairing_key="56565656565656565656565656565656",
+        )
+        windows_registry.import_dict(dict([second_device.for_win_import()]))
+        same_adapter_macs = [SAMPLE_PUSH_MAC1, second_device.mac]
+        needs_sync_macs = [device.mac for device in sync_manager.devices_needs_sync()]
+        assert set(same_adapter_macs) <= set(needs_sync_macs)
+
+        sync_manager.push(same_adapter_macs)
+
+        needs_sync_macs = [device.mac for device in sync_manager.devices_needs_sync()]
+        assert needs_sync_macs == [SAMPLE_PUSH_MAC2]
